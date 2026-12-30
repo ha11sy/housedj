@@ -1,0 +1,199 @@
+{
+  "$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
+  "UUID": "app.housedj",
+  "Name": "HouseDJ",
+  "Version": "1.0.3.0",
+  "Author": "HouseDJ",
+  "Description": "Control your HouseDJ music player.",
+  "Icon": "imgs/plugin",
+  "Category": "HouseDJ",
+  "CategoryIcon": "imgs/category",
+  "CodePath": "bin/plugin.js",
+  "SDKVersion": 2,
+  "Software": {
+    "MinimumVersion": "6.5"
+  },
+  "Nodejs": {
+    "Version": "20"
+  },
+  "OS": [
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    },
+    {
+      "Platform": "mac",
+      "MinimumVersion": "12"
+    }
+  ],
+  "PropertyInspectorPath": "ui/index.html",
+  "Actions": [
+    {
+      "UUID": "app.housedj.now",
+      "Name": "Now Playing",
+      "Tooltip": "Shows the current song. Press to play or pause.",
+      "Icon": "imgs/now",
+      "DisableAutomaticStates": true,
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/key-now",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "app.housedj.toggle",
+      "Name": "Play / Pause",
+      "Tooltip": "Play or pause",
+      "Icon": "imgs/toggle",
+      "DisableAutomaticStates": true,
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/key-toggle",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "app.housedj.next",
+      "Name": "Next",
+      "Tooltip": "Next song",
+      "Icon": "imgs/next",
+      "DisableAutomaticStates": true,
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/key-next",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "app.housedj.prev",
+      "Name": "Previous",
+      "Tooltip": "Previous song",
+      "Icon": "imgs/prev",
+      "DisableAutomaticStates": true,
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/key-prev",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "app.housedj.volup",
+      "Name": "Volume Up",
+      "Tooltip": "Raise the volume",
+      "Icon": "imgs/volup",
+      "DisableAutomaticStates": true,
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/key-volup",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "app.housedj.voldown",
+      "Name": "Volume Down",
+      "Tooltip": "Lower the volume",
+      "Icon": "imgs/voldown",
+      "DisableAutomaticStates": true,
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/key-voldown",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "app.housedj.mute",
+      "Name": "Mute",
+      "Tooltip": "Mute or unmute",
+      "Icon": "imgs/mute",
+      "DisableAutomaticStates": true,
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/key-mute",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "app.housedj.like",
+      "Name": "Like",
+      "Tooltip": "Like or unlike this song",
+      "Icon": "imgs/like",
+      "DisableAutomaticStates": true,
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/key-like",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "app.housedj.shuffle",
+      "Name": "Shuffle",
+      "Tooltip": "Toggle shuffle",
+      "Icon": "imgs/shuffle",
+      "DisableAutomaticStates": true,
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "imgs/key-shuffle",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "app.housedj.volume",
+      "Name": "Volume Dial",
+      "Tooltip": "Turn for volume, press to play or pause",
+      "Icon": "imgs/volume",
+      "DisableAutomaticStates": true,
+      "Controllers": [
+        "Encoder"
+      ],
+      "Encoder": {
+        "layout": "$B1",
+        "TriggerDescription": {
+          "Rotate": "Volume",
+          "Push": "Play / Pause"
+        }
+      },
+      "States": [
+        {
+          "Image": "imgs/key-volume",
+          "ShowTitle": false
+        }
+      ]
+    }
+  ]
+}

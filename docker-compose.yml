@@ -1,0 +1,22 @@
+services:
+  housedj:
+    build: .
+    image: housedj:latest
+    container_name: housedj
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "${PORT:-8088}:8088"
+    volumes:
+      - data:/data
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "2"
+
+volumes:
+  data:

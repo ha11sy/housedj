@@ -1,0 +1,25 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+body{background:#2d2d2d;color:#d8d8d8;font:13px "Segoe UI",sans-serif;margin:16px}
+label{display:block;margin:10px 0 4px}input{width:100%;box-sizing:border-box;padding:6px;background:#3d3d3d;color:#fff;border:1px solid #555;border-radius:4px}
+button{margin-top:12px;padding:6px 16px}#msg{color:#ff9aa5}[hidden]{display:none}
+</style></head><body>
+<div id="off"><p>In HouseDJ, open <b>Settings → Apps &amp; Stream Deck</b> and choose <b>Get code</b>.</p>
+<label>Server</label><input id="server" value="" placeholder="http://192.168.1.10:8088"><label>Code</label><input id="code" maxlength="8"><button id="pair">Link</button></div>
+<div id="on" hidden><p id="who"></p><button id="unlink">Unlink</button></div>
+<div id="vol" hidden><label>Volume step (%)</label><input id="step" type="number" min="1" max="25"></div>
+<p id="msg"></p>
+<script>
+function connectElgatoStreamDeckSocket(port, uuid, ev, info, actionInfo) {
+  const $ = (i) => document.getElementById(i), a = JSON.parse(actionInfo);
+  const ws = new WebSocket('ws://127.0.0.1:' + port), out = (event, payload) => ws.send(JSON.stringify({ event, action: a.action, context: uuid, payload }));
+  const to = (p) => out('sendToPlugin', p);
+  if (/vol/.test(a.action)) { $('vol').hidden = false; $('step').value = a.payload.settings.step || (a.payload.controller === 'Encoder' ? 2 : 5); }
+  $('step').onchange = () => out('setSettings', { step: +$('step').value });
+  let wait; $('pair').onclick = () => { $('msg').textContent = 'Linking…'; clearTimeout(wait); wait = setTimeout(() => ($('msg').textContent = "The plugin isn't responding. Restart Stream Deck and try again."), 8000); to({ do: 'pair', server: $('server').value, code: $('code').value }); };
+  $('unlink').onclick = () => to({ do: 'unlink' });
+  ws.onopen = () => { ws.send(JSON.stringify({ event: ev, uuid })); to({ do: 'status' }); };
+  ws.onmessage = (e) => { const m = JSON.parse(e.data); if (m.event !== 'sendToPropertyInspector') return; const p = m.payload; clearTimeout(wait);
+    $('on').hidden = !p.linked; $('off').hidden = p.linked; $('who').textContent = 'Linked to ' + p.user; $('server').value = p.server; $('msg').textContent = p.msg; };
+}
+</script></body></html>

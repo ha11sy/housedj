@@ -1,0 +1,44 @@
+{
+  "name": "housedj",
+  "productName": "HouseDJ",
+  "version": "1.0.0",
+  "description": "HouseDJ music player",
+  "author": "HouseDJ",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "sh build.sh"
+  },
+  "build": {
+    "appId": "app.housedj.desktop",
+    "productName": "HouseDJ",
+    "files": [
+      "main.js",
+      "preload.js",
+      "setup.html",
+      "icon.png",
+      "icon.ico"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "icon": "icon.ico",
+      "target": "nsis",
+      "artifactName": "HouseDJ-Setup.${ext}"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "HouseDJ",
+      "runAfterFinish": true
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.8.3",
+    "electron-builder": "^26.18.0"
+  }
+}

@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>HouseDJ</title>
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M4 5v14l11-7zM16 5h3v14h-3z"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="M20 5v14L9 12zM5 5h3v14H5z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zm5-2 4.5 4.5"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M12 3 3 10v11h6v-6h6v6h6V10z"/></symbol>
+  <symbol id="i-shuffle" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 7h3c5 0 6 10 11 10h4M3 17h3c1.6 0 2.8-1 3.8-2.4M14 9.2C15 7.9 15.8 7 17 7h4M18 4l3 3-3 3M18 14l3 3-3 3"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="17" r="2.3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-vol" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="waves" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="m16 9 6 6m0-6-6 6"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></g></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 6h12M4 11h12M4 16h7M18 13v8M14 17h8"/></symbol>
+  <symbol id="i-live" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.6"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M4.9 4.9a10 10 0 0 0 0 14.2M19.1 4.9a10 10 0 0 1 0 14.2"/></symbol>
+  <symbol id="i-fire" viewBox="0 0 24 24"><path d="M13 2c1 4-1 6-2.5 8C9.6 9 9 8 9 6.5 6.5 9 5 11.8 5 14.5A7 7 0 0 0 12 22a7 7 0 0 0 7-7.5C19 9.5 16 5.5 13 2z"/></symbol>
+  <symbol id="i-loop" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 12c-2-2.7-3.6-4-5.5-4a4 4 0 0 0 0 8c1.9 0 3.5-1.3 5.5-4s3.6-4 5.5-4a4 4 0 0 1 0 8c-1.9 0-3.5-1.3-5.5-4z"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24"><path d="M9 5v11.3A3 3 0 1 0 11 19V8l8-2v8.3A3 3 0 1 0 21 17V2z" transform="translate(-2 0)"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path class="hrt" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M12 20.5S3.5 15.3 3.5 9.3A4.6 4.6 0 0 1 12 6.8a4.6 4.6 0 0 1 8.5 2.5c0 6-8.5 11.2-8.5 11.2z"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></symbol>
+  <symbol id="i-grip" viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="15" cy="18" r="1.6"/></symbol>
+  <symbol id="i-queue" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 6h13M3 11h13M3 16h8M16 14v6l5-3z"/></symbol>
+  <symbol id="i-compass" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zm3.5-12.5-2 5-5 2 2-5z"/></symbol>
+  <symbol id="i-lib" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 4v16M10 4v16M15 5l4 15"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m15 5-7 7 7 7"/></symbol>
+  <symbol id="i-fwd" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-repeat" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M17 2l3 3-3 3M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3M20 13v2a4 4 0 0 1-4 4H4"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="i-disc" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zm0-7a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-expand" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M20 14A8 8 0 1 1 10 4a6.5 6.5 0 0 0 10 10z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zm0-14v5l3 2"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zm0-10v6m0-9.5v.5"/></symbol>
+  <symbol id="i-ban" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM5.6 5.6l12.8 12.8"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 20V11M12 20V4M19 20v-6"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></symbol>
+  <symbol id="i-devices" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M14 4h6v16h-6zM17 16.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 8h.01M11 6H3v11h8M6 20h5"/></symbol>
+  <symbol id="i-cast" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 8V5h18v14h-6M3 12a7 7 0 0 1 7 7M3 16a3 3 0 0 1 3 3M3 19h.01"/></symbol>
+</svg>
+
+<div class="login" id="login" hidden>
+  <div class="login-card">
+    <img src="/static/icon.svg" alt="">
+    <h1>HouseDJ</h1>
+    <p>Your Plex music library, with hit radio built in.</p>
+    <button class="pill plex" id="login-btn">Sign in with Plex</button>
+    <p class="login-msg" id="login-msg" role="alert"></p>
+  </div>
+</div>
+
+<div class="app" id="app" hidden>
+  <aside class="side panel">
+    <a class="brand" id="brand" href="#/home" aria-label="HouseDJ home"><img src="/static/icon.svg" alt=""><span>HouseDJ</span></a>
+    <nav>
+      <a class="nav" href="#/home" data-nav="home"><svg><use href="#i-home"/></svg>Home</a>
+      <a class="nav" href="#/browse" data-nav="browse"><svg><use href="#i-compass"/></svg>Browse</a>
+      <a class="nav" href="#/library" data-nav="library"><svg><use href="#i-lib"/></svg>Your Library</a>
+      <a class="nav" href="#/radio" data-nav="radio"><svg><use href="#i-live"/></svg>Radio</a>
+      <a class="nav" href="#/stats" data-nav="stats"><svg><use href="#i-chart"/></svg>Stats &amp; Wrapped</a>
+    </nav>
+    <div class="side-section side-lists">
+      <h3>My Playlists</h3>
+      <div id="side-lists"></div>
+    </div>
+    <div class="status" id="status"><i></i><span>Connecting to Plex…</span></div>
+  </aside>
+
+  <main class="main panel" id="main">
+    <header class="top">
+      <button class="icon" id="go-back" aria-label="Back"><svg><use href="#i-back"/></svg></button>
+      <button class="icon" id="go-fwd" aria-label="Forward"><svg><use href="#i-fwd"/></svg></button>
+      <div class="search">
+        <svg><use href="#i-search"/></svg>
+        <input id="q" type="search" placeholder="Search songs, artists, albums, lyrics" autocomplete="off" aria-label="Search music">
+        <div class="recent-q" id="recent-q" hidden></div>
+      </div>
+      <div class="acct">
+        <button class="icon" id="cast" aria-label="Cast" title="Cast"><svg><use href="#i-cast"/></svg></button>
+        <button class="avatar" id="acct-btn" aria-label="Account" aria-expanded="false"></button>
+        <div class="menu" id="acct-menu" hidden><div><small>Signed in as</small><b id="acct-name"></b></div><a href="#/stats">Stats &amp; Wrapped</a><a href="#/settings">Settings</a><button id="m-devices">Devices &amp; listen together</button><button id="logout">Sign out</button></div>
+      </div>
+    </header>
+    <section id="view" class="view"></section>
+    <section id="view-error" class="view center" hidden>
+      <h2>Can't connect to Plex</h2>
+      <p id="error-text"></p>
+      <button class="pill solid" id="retry">Try again</button>
+    </section>
+    <div class="loading" id="loading" hidden><div class="spinner"></div><span>Finding the hits…</span></div>
+  </main>
+
+  <aside class="right panel" id="qpanel" hidden>
+    <div class="sheet-now" id="sheet-now"></div>
+    <div class="panel-head"><h3>Queue</h3><button class="link" id="clear-q">Clear</button><button class="icon" data-close aria-label="Close"><svg><use href="#i-close"/></svg></button></div>
+    <div class="qtools">
+      <button class="chip" id="q-radio"><svg><use href="#i-loop"/></svg><span>Autoplay</span></button>
+      <button class="chip" id="q-save"><svg><use href="#i-save"/></svg>Save</button>
+      <button class="chip" id="q-filters"><svg><use href="#i-sliders"/></svg><span id="filter-badge">Filters</span></button>
+      <button class="chip" id="regen" title="Rebuild the upcoming tracks"><svg><use href="#i-refresh"/></svg>Refresh</button>
+    </div>
+    <div class="notice" id="notice" hidden></div>
+    <div class="scroll" id="queue"></div>
+  </aside>
+
+  <aside class="right panel" id="now" hidden>
+    <div class="panel-head"><h3>Now playing</h3><button class="icon" id="cast-now" aria-label="Cast" title="Cast"><svg><use href="#i-cast"/></svg></button><button class="icon" id="close-now" aria-label="Close"><svg><use href="#i-close"/></svg></button></div>
+    <div class="scroll">
+      <div class="now-art" id="now-art"></div>
+      <div class="now-title" id="now-title"></div>
+      <div class="now-artist" id="now-artist"></div>
+      <div class="now-album" id="now-album"></div>
+      <div class="card lyrics-card"><div class="card-head"><h4>Lyrics</h4><button class="icon" id="lyr-open" aria-label="Open karaoke lyrics" title="Full-screen lyrics"><svg><use href="#i-expand"/></svg></button></div><div id="lyrics"></div></div>
+      <div class="card"><h4>About this track</h4><dl id="facts"></dl><div class="chips" id="tags"></div>
+        <button class="pill wide" id="seed-from-now"><svg><use href="#i-live"/></svg>Start Hits Radio from this</button></div>
+    </div>
+  </aside>
+
+  <aside class="right panel" id="drawer" hidden>
+    <div class="panel-head"><h3>Radio filters</h3><button class="icon" id="close-filters" aria-label="Close"><svg><use href="#i-close"/></svg></button></div>
+    <div class="meter">
+      <div class="meter-text" id="meter-text">–</div>
+      <div class="bar"><i id="meter-bar"></i></div>
+      <small id="meter-hint"></small>
+    </div>
+    <form class="scroll filters" id="filters" onsubmit="return false">
+      <div class="seg" id="f-match" role="group" aria-label="Match logic">
+        <button type="button" data-v="any">Match any (OR)</button><button type="button" data-v="all">Match all (AND)</button>
+      </div>
+
+      <div class="rule">
+        <label class="rule-head"><span>Put my favourites first</span><input type="checkbox" class="sw" data-k="favor_personal"></label>
+        <small class="hint">Songs you've rated or play often come up sooner.</small>
+      </div>
+      <div class="rule">
+        <label class="rule-head"><span>Global popularity</span><output id="o-pop"></output><input type="checkbox" class="sw" data-k="use_popularity"></label>
+        <input type="range" id="f-pop" min="0" max="12" step="1" aria-label="Minimum popularity">
+        <div class="chips" id="pop-presets"></div>
+      </div>
+      <div class="rule">
+        <label class="rule-head"><span>Your rating</span><output id="o-stars"></output><input type="checkbox" class="sw" data-k="use_rating"></label>
+        <input type="range" data-k="min_stars" min="0.5" max="5" step="0.5" aria-label="Minimum stars">
+      </div>
+      <div class="rule">
+        <label class="rule-head"><span>Your plays</span><output id="o-plays"></output><input type="checkbox" class="sw" data-k="use_plays"></label>
+        <input type="range" data-k="min_plays" min="1" max="30" step="1" aria-label="Minimum plays">
+      </div>
+
+      <h4>Radio</h4>
+      <div class="rule">
+        <div class="rule-head"><span>Sonic similarity</span><output id="o-dist"></output></div>
+        <input type="range" id="f-dist" min="0.1" max="0.6" step="0.05" aria-label="Sonic distance">
+        <div class="ends"><span>Tight</span><span>Loose</span></div>
+      </div>
+      <div class="rule">
+        <div class="rule-head"><span>Queue length</span></div>
+        <div class="seg" id="f-limit"><button type="button" data-v="25">25</button><button type="button" data-v="50">50</button><button type="button" data-v="100">100</button></div>
+      </div>
+      <div class="rule">
+        <div class="rule-head"><span>Artist spacing</span><output id="o-space"></output></div>
+        <input type="range" data-k="artist_spacing" min="0" max="8" step="1" aria-label="Artist spacing">
+      </div>
+
+      <h4>Exclude</h4>
+      <div class="rule">
+        <label class="rule-head"><span>Often skipped</span><output id="o-skips"></output><input type="checkbox" class="sw" id="f-skips-on"></label>
+        <input type="range" id="f-skips" min="1" max="20" step="1" aria-label="Skip limit">
+      </div>
+      <div class="rule">
+        <div class="rule-head"><span>Recently played</span></div>
+        <select id="f-recent" aria-label="Exclude recently played">
+          <option value="">Don't exclude</option><option value="6">Last 6 hours</option><option value="24">Last day</option>
+          <option value="72">Last 3 days</option><option value="168">Last week</option><option value="720">Last 30 days</option>
+        </select>
+      </div>
+    </form>
+    <div class="drawer-foot">
+      <button class="link" id="reset">Reset</button>
+      <button class="pill solid" id="apply">Apply to queue</button>
+    </div>
+  </aside>
+
+  <div class="karaoke" id="karaoke" hidden>
+    <div class="k-bg" id="k-bg"></div>
+    <div class="k-head">
+      <div class="k-art" id="k-art"></div>
+      <div class="p-meta"><div class="p-title" id="k-title"></div><div class="p-artist" id="k-artist"></div><div class="p-album" id="k-album"></div></div>
+      <div class="k-tools">
+        <button class="chip" id="k-minus" title="Lyrics later">−0.25s</button><span id="k-off">0.0s</span><button class="chip" id="k-plus" title="Lyrics earlier">+0.25s</button>
+        <button class="icon" id="k-full" aria-label="Full screen"><svg><use href="#i-expand"/></svg></button>
+        <button class="icon" id="k-close" aria-label="Close lyrics"><svg><use href="#i-close"/></svg></button>
+      </div>
+    </div>
+    <div class="k-lines" id="k-lines"></div>
+    <button class="pill solid" id="k-sync" hidden>Sync</button>
+  </div>
+
+  <nav class="tabbar">
+    <a href="#/home" data-nav="home"><svg><use href="#i-home"/></svg>Home</a>
+    <a href="#/browse" data-nav="browse"><svg><use href="#i-compass"/></svg>Browse</a>
+    <a href="#/radio" data-nav="radio"><svg><use href="#i-live"/></svg>Radio</a>
+    <a href="#/library" data-nav="library"><svg><use href="#i-lib"/></svg>Library</a>
+  </nav>
+
+  <footer class="player">
+    <div class="p-left">
+      <button class="p-art" id="p-art" aria-label="Show now playing"></button>
+      <div class="p-meta"><div class="p-title" id="p-title">Nothing playing</div><div class="p-artist" id="p-artist">Pick a song to start</div><div class="p-album" id="p-album"></div></div>
+      <button class="icon like" id="like" aria-label="Like" aria-pressed="false" hidden><svg><use href="#i-heart"/></svg></button>
+    </div>
+    <div class="p-center">
+      <div class="controls">
+        <button class="icon" id="shuf" aria-label="Shuffle" title="Shuffle"><svg><use href="#i-shuffle"/></svg></button>
+        <button class="icon" id="prev" aria-label="Previous"><svg><use href="#i-prev"/></svg></button>
+        <button class="play" id="play" aria-label="Play"><svg><use href="#i-play"/></svg></button>
+        <button class="icon" id="next" aria-label="Next"><svg><use href="#i-next"/></svg></button>
+        <button class="icon" id="rep" aria-label="Repeat" title="Repeat"><svg><use href="#i-repeat"/></svg></button>
+      </div>
+      <div class="seek"><span id="t-cur">0:00</span><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Seek"><span id="t-dur">0:00</span></div>
+    </div>
+    <div class="p-right">
+      <button class="icon" id="devices" aria-label="Devices and listening together" title="Devices &amp; listen together"><svg><use href="#i-devices"/></svg></button>
+      <button class="icon" id="sleep" aria-label="Sleep timer" title="Sleep timer"><svg><use href="#i-moon"/></svg></button>
+      <button class="icon" id="toggle-lyr" aria-label="Lyrics" title="Lyrics"><svg><use href="#i-mic"/></svg></button>
+      <button class="icon" id="toggle-q" aria-label="Queue" title="Queue"><svg><use href="#i-queue"/></svg></button>
+      <button class="icon" id="mute" aria-label="Mute"><svg><use href="#i-vol"/></svg></button>
+      <input type="range" id="vol" min="0" max="1" step="0.01" aria-label="Volume">
+    </div>
+  </footer>
+</div>
+<div class="elsewhere" id="elsewhere" hidden></div>
+<div class="room-bar" id="room-bar" hidden></div>
+<div class="wrapped" id="wrapped" role="dialog" aria-label="Wrapped" hidden></div>
+<div class="ctx" id="ctx" role="menu" hidden></div>
+<dialog id="dlg"><form method="dialog"><h3 id="dlg-title"></h3><input id="dlg-input" maxlength="120" required aria-label="Name"><div><button class="pill solid" value="ok">Create</button><button class="link" value="cancel" formnovalidate>Cancel</button></div></form></dialog>
+<div class="toast" id="toast" role="status"></div>
+<audio id="audio" preload="auto"></audio>
+<script src="/static/app.js"></script>
+<script src="/static/extras.js"></script>
+<script src="/static/stats.js"></script>
+<script src="/static/live.js"></script>
+<script src="/static/views.js"></script>
+<script src="/static/android.js"></script>
+<script src="/static/lyrics.js"></script>
+</body>
+</html>
