@@ -116,7 +116,11 @@ class Hub:
         return out
 
     async def listening_changed(self):
-        await self._all(self.devices.values(), {"type": "listening", "people": self.listening()})
+        people = self.listening()
+        if people == getattr(self, "_listening", None):
+            return
+        self._listening = people
+        await self._all(self.devices.values(), {"type": "listening", "people": people})
 
     async def rooms_changed(self):
         await self._all(self.devices.values(), {"type": "rooms", "rooms": [

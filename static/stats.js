@@ -34,6 +34,7 @@ async function vStats(period = '30d', open) {
 /* ---------- Wrapped ---------- */
 const W = { slides: [], i: 0, timer: 0 };
 function openWrapped(s, label) {
+  if (S.user) store.set('wrapped.' + S.user.id + '.' + new Date().getFullYear(), true);
   const a = s.top_artists[0], t = s.top_tracks[0], tracks = s.top_tracks.map((x) => x.track);
   const top5 = (items) => el('ol', 'w-list', items.slice(0, 5).map(([img, n, sub], i) => el('li', '', el('b', '', String(i + 1)), img, el('span', '', el('strong', '', n), el('small', '', sub)))));
   const big = (v, l) => [el('div', 'w-big', v), el('p', 'w-lead', l)];

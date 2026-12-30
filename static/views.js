@@ -180,6 +180,27 @@ const quick = (href, a, title, sub, fn) => {
 };
 const qtile = (c, i) => el('span', 'tile ' + c, icon(i));
 
+function listeningBlock() {
+  const people = (L.listening || []).filter((p) => p.id !== S.user?.id);
+  if (!people.length) return null;
+  const node = section('Listening now', el('div', 'shelf', people.map((p) => {
+    const c = el('div', 'gcard', art(p.track.album_key, p.track.has_art, 300), el('b', '', p.name), el('small', '', `${p.track.title} · ${p.track.artist}`));
+    return c;
+  })));
+  node.dataset.listening = '';
+  return node;
+}
+function paintListening() {
+  if (!S.user || (location.hash && location.hash !== '#/home' && location.hash !== '#')) return;
+  const old = V.querySelector('[data-listening]'), next = listeningBlock();
+  if (old && next) old.replaceWith(next);
+  else if (old) old.remove();
+  else if (next) {
+    const jump = [...V.querySelectorAll('.sec h2')].find((h) => h.textContent === 'Jump back in')?.closest('.sec');
+    (V.querySelector('.wbanner') || jump || V.firstElementChild)?.before(next);
+  }
+}
+
 async function vHome() {
   const d = today(), h = d.getHours();
   const [data, sugg] = await Promise.all([api('/home?day=' + iso(d)), api('/suggestions')]);
@@ -190,11 +211,8 @@ async function vHome() {
       quick('#/list/liked', qtile('violet', 'heart'), 'Liked Songs', 'Your favourites'),
       quick(null, qtile('green', 'shuffle'), 'Library Hits Shuffle', 'Everyone-knows-this mix', () => startRadio(null)),
       data.recent.slice(0, 6).map((a) => quick(`#/album/${a.rating_key}`, art(a.rating_key, a.has_art, 160), a.title, a.artist))),
-    d.getMonth() === 11 && data.recent.length > 0 && (() => { const b = link('', `#/stats/${d.getFullYear()}/wrapped`, 'wbanner'); b.append(el('span', '', el('small', '', String(d.getFullYear())), el('b', '', 'Your Wrapped is here'), el('span', '', 'See your year in music')), icon('play')); return b; })(),
-    (L.listening || []).filter((p) => p.id !== S.user.id).length > 0 && section('Listening now', el('div', 'shelf', L.listening.filter((p) => p.id !== S.user.id).map((p) => {
-      const c = el('div', 'gcard', art(p.track.album_key, p.track.has_art, 300), el('b', '', p.name), el('small', '', `${p.track.title} · ${p.track.artist}`));
-      return c;
-    }))),
+    d.getMonth() === 11 && data.recent.length > 0 && !store.get('wrapped.' + S.user.id + '.' + d.getFullYear(), false) && (() => { const b = link('', `#/stats/${d.getFullYear()}/wrapped`, 'wbanner'); b.append(el('span', '', el('small', '', String(d.getFullYear())), el('b', '', 'Your Wrapped is here'), el('span', '', 'See your year in music')), icon('play')); return b; })(),
+    listeningBlock(),
     shelf('Jump back in', data.recent, albumCard, '#/list/recent'),
     lazy((n) => api('/mixes?day=' + iso(d)).then((m) => n.replaceWith(shelf('Made for you', m, mixCard) || ''))),
     shelf(`Today in music history · ${d.toLocaleDateString(undefined, { day: 'numeric', month: 'long' })}`, data.on_this_day, (a) => {

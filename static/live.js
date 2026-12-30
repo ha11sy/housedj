@@ -82,7 +82,7 @@ function onLive(m) {
   else if (m.type === 'add') { enqueue([m.track], false); toast(`${m.by} added "${m.track.title}"`); }
   else if (m.type === 'room') { if (!L.room) L.held = false; L.room = m; L.at = Date.now(); if (!m.host) follow(m.state); }
   else if (m.type === 'room_closed') { if (isGuest()) { audio.pause(); toast('Listening session ended'); } L.room = null; }
-  else if (m.type === 'listening') { L.listening = m.people; if (location.hash === '#/home' || !location.hash) route(); }
+  else if (m.type === 'listening') { L.listening = m.people; paintListening(); }
   paintLive();
 }
 function paintLive() {
