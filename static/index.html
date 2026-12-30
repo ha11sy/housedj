@@ -57,8 +57,22 @@
   <div class="login-card">
     <img src="/static/icon.svg" alt="">
     <h1>HouseDJ</h1>
-    <p>Your Plex music library, with hit radio built in.</p>
+    <p id="login-lead">Your music library, with hit radio built in.</p>
+    <form id="setup-form" hidden>
+      <p>Which music server should HouseDJ use?</p>
+      <label><input type="radio" name="mode" value="plex" checked> Plex</label>
+      <label><input type="radio" name="mode" value="jellyfin"> Jellyfin</label>
+      <label><input type="radio" name="mode" value="both"> Both</label>
+      <div id="setup-plex"><input name="plex_url" placeholder="Plex address, http://192.168.1.10:32400" aria-label="Plex address"><input name="plex_token" placeholder="Plex token" aria-label="Plex token"><input name="plex_library" placeholder="Plex music library" value="Music" aria-label="Plex music library"></div>
+      <div id="setup-jelly" hidden><input name="jellyfin_url" placeholder="Jellyfin address, http://192.168.1.10:8096" aria-label="Jellyfin address"><input name="jellyfin_user" placeholder="Jellyfin admin username" aria-label="Jellyfin username"><input name="jellyfin_password" type="password" placeholder="Jellyfin password" aria-label="Jellyfin password"><input name="jellyfin_library" placeholder="Jellyfin music library" value="Music" aria-label="Jellyfin music library"></div>
+      <button class="pill solid">Save and continue</button>
+    </form>
     <button class="pill plex" id="login-btn">Sign in with Plex</button>
+    <form id="jelly-form" hidden>
+      <input name="username" placeholder="Jellyfin username" aria-label="Jellyfin username" autocomplete="username">
+      <input name="password" type="password" placeholder="Jellyfin password" aria-label="Jellyfin password" autocomplete="current-password">
+      <button class="pill solid">Sign in with Jellyfin</button>
+    </form>
     <p class="login-msg" id="login-msg" role="alert"></p>
   </div>
 </div>
@@ -97,7 +111,7 @@
     </header>
     <section id="view" class="view"></section>
     <section id="view-error" class="view center" hidden>
-      <h2>Can't connect to Plex</h2>
+      <h2>Can't connect to the music server</h2>
       <p id="error-text"></p>
       <button class="pill solid" id="retry">Try again</button>
     </section>

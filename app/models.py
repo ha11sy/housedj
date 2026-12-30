@@ -5,7 +5,7 @@ from pydantic import BaseModel, Field
 
 from . import config
 
-RatingKey = Annotated[str, Field(pattern=r"^\d{1,12}$")]
+RatingKey = Annotated[str, Field(pattern=r"^[A-Za-z0-9:_-]{1,80}$")]
 
 
 class Track(BaseModel):

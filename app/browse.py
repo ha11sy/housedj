@@ -48,6 +48,9 @@ class TagIndex:
         return out
 
     async def build(self, lib: Library):
+        if not hasattr(self.client, "_media"):
+            self.ready = True
+            return
         try:
             albums = [k for k in lib.albums if k not in self.styles]
             tracks = [k for k in lib.tracks if k not in self.moods]
@@ -313,6 +316,8 @@ async def collection(c: PlexClient, name: str) -> list[Track]:
 async def index_lyrics(c: PlexClient, limit: int):
     """Slowly index Plex lyrics of played and well-known songs so they can be searched."""
     from .lyrics import parse_lyrics
+    if not hasattr(c, "_media"):
+        return
     try:
         lib = await c.library()
         top = unique(sorted(lib.tracks.values(), key=lambda t: (-bool(t.view_count), -t.rating_count)), limit)

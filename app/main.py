@@ -20,31 +20,35 @@ from .config import settings
 from .models import (Filters, GenerateRequest, GenerateResponse, NowPlaying, PlaybackRequest,
                      NewPlaylist, Playlist, PlaylistRequest, PlaylistResponse, Prefs, RatingRequest, SearchResponse, Track, TrackDetails)
 from .plex_client import PlexClient, PlexError
+from .sources import apply_setup, build_catalog, configured, jellyfin_login, mode_of, save_setup
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger("hits-radio")
 STATIC = Path(__file__).resolve().parent.parent / "static"
-Key = Annotated[str, PathParam(pattern=r"^\d{1,12}$")]
+Key = Annotated[str, PathParam(pattern=r"^[A-Za-z0-9:_-]{1,80}$")]
 SESSION, PENDING = "cpr_session", "cpr_login"
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    app.state.plex = PlexClient(settings)
-    app.state.auth = Auth(settings, app.state.plex)
+    cfg = apply_setup(settings)
+    app.state.settings = cfg
+    app.state.plex = build_catalog(cfg)
+    app.state.auth = Auth(cfg, app.state.plex)
     app.state.hub = Hub()
     app.state.hub.store = app.state.auth.store
     app.state.pairing = remote.Pairing()
     app.state.plex.store = app.state.auth.store
-    app.state.plex.tags = browse.TagIndex(app.state.plex, Path(settings.data_dir) / "tags.json")
+    tag_client = getattr(app.state.plex, "plex", app.state.plex)
+    app.state.plex.tags = browse.TagIndex(tag_client, Path(cfg.data_dir) / "tags.json")
     app.state.plex.on_load = app.state.plex.tags.start
 
     async def warm():
         try:
             await app.state.plex.library()
-            if settings.lyrics_index:
+            if cfg.lyrics_index:
                 await asyncio.sleep(60)
-                await browse.index_lyrics(app.state.plex, settings.lyrics_index)
+                await browse.index_lyrics(app.state.plex, cfg.lyrics_index)
         except PlexError as e:
             log.warning("Startup: %s", e.message)
 
@@ -90,6 +94,55 @@ async def same_origin_writes(request: Request, call_next):
 @app.get("/api/ping", include_in_schema=False)
 async def ping():
     return {"ok": True}
+
+
+@app.get("/api/setup")
+async def setup_status(request: Request):
+    s = request.app.state.auth.s
+    return {"needed": not configured(s), "plex": bool(s.plex_token), "jellyfin": bool(s.jellyfin_token),
+            "mode": mode_of(s) if configured(s) else ""}
+
+
+@app.post("/api/setup")
+async def setup_save(request: Request, body: dict):
+    s = request.app.state.auth.s
+    if configured(s):
+        raise PlexError("This server is already set up.", 409)
+    mode = body.get("mode")
+    if mode not in ("plex", "jellyfin", "both"):
+        raise PlexError("Choose Plex, Jellyfin, or both.", 400)
+    data = {"library": (body.get("plex_library") or "Music").strip(),
+            "jellyfin_library": (body.get("jellyfin_library") or "Music").strip()}
+    if mode in ("plex", "both"):
+        data["plex_url"] = (body.get("plex_url") or "").rstrip("/")
+        data["plex_token"] = (body.get("plex_token") or "").strip()
+        if not data["plex_url"] or not data["plex_token"]:
+            raise PlexError("Enter the Plex address and token.", 400)
+    if mode in ("jellyfin", "both"):
+        url = (body.get("jellyfin_url") or "").rstrip("/")
+        info = await jellyfin_login(url, body.get("jellyfin_user") or "", body.get("jellyfin_password") or "")
+        data.update(jellyfin_url=url, jellyfin_token=info["token"], jellyfin_user_id=info["user_id"])
+    cfg = save_setup(s, data)
+    await request.app.state.plex.close()
+    await request.app.state.auth.close()
+    request.app.state.settings = cfg
+    request.app.state.plex = build_catalog(cfg)
+    request.app.state.auth = Auth(cfg, request.app.state.plex)
+    request.app.state.hub.store = request.app.state.auth.store
+    request.app.state.plex.store = request.app.state.auth.store
+    tag_client = getattr(request.app.state.plex, "plex", request.app.state.plex)
+    request.app.state.plex.tags = browse.TagIndex(tag_client, Path(cfg.data_dir) / "tags.json")
+    request.app.state.plex.on_load = request.app.state.plex.tags.start
+    return {"ok": True, "mode": mode}
+
+
+@app.post("/api/auth/jellyfin")
+async def auth_jellyfin(request: Request, body: dict):
+    sid = await request.app.state.auth.jellyfin_login(body.get("username") or "", body.get("password") or "")
+    request.app.state.auth.logout(request.cookies.get(SESSION))
+    resp = JSONResponse({"signed_in": True})
+    _cookie(resp, request, SESSION, sid, request.app.state.auth.s.session_days * 86400)
+    return resp
 
 
 def _secure(request: Request) -> bool:
@@ -170,7 +223,7 @@ async def health(request: Request, user: User = Depends(current_user)):
             "scrobble_fraction": config.SCROBBLE_FRACTION,
             "scrobble_max_ms": config.SCROBBLE_MAX_MS,
         },
-        "playlist_name": settings.playlist_name,
+        "playlist_name": request.app.state.auth.s.playlist_name,
         "user": {"id": user.id, "name": user.name},
     }
     try:
@@ -309,7 +362,7 @@ async def playlist_add(body: PlaylistRequest, key: Key, c: PlexClient = C):
 
 
 @app.post("/api/playlist/{key}/remove/{item_id}")
-async def playlist_remove(key: Key, item_id: str = PathParam(pattern=r"^\d{1,12}$"), c: PlexClient = C):
+async def playlist_remove(key: Key, item_id: str = PathParam(pattern=r"^[A-Za-z0-9:_-]{1,80}$"), c: PlexClient = C):
     await c.remove_from_playlist(key, item_id)
     return {"ok": True}
 

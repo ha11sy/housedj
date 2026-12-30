@@ -13,7 +13,7 @@ from .plex_client import PlexError
 
 router = APIRouter()
 SESSION = "cpr_session"
-Key = Annotated[str, Path(pattern=r"^\d{1,12}$")]
+Key = Annotated[str, Path(pattern=r"^[A-Za-z0-9:_-]{1,80}$")]
 Sid = Annotated[str, Path(pattern=r"^[0-9a-f]{12}$")]
 LISTS = {"hidden_tracks": "hidden_tracks", "hidden_artists": "hidden_artists", "followed": "followed", "saved": None}
 

@@ -89,7 +89,35 @@ function tint(t) {
 function showLogin(msg = '') {
   $('app').hidden = true; $('login').hidden = false; $('loading').hidden = true;
   $('login-msg').textContent = msg; $('login-btn').disabled = false; $('login-btn').textContent = 'Sign in with Plex';
+  paintAuth();
 }
+async function paintAuth() {
+  let setup = { needed: false, plex: true, jellyfin: false };
+  try { setup = await api('/setup'); } catch {}
+  $('setup-form').hidden = !setup.needed;
+  $('login-btn').hidden = setup.needed || !setup.plex;
+  $('jelly-form').hidden = setup.needed || !setup.jellyfin;
+  $('login-lead').textContent = setup.needed ? 'Connect the music server this HouseDJ should use.' : setup.plex && setup.jellyfin ? 'Sign in with Plex or Jellyfin.' : setup.jellyfin ? 'Your Jellyfin music library, with hit radio built in.' : 'Your Plex music library, with hit radio built in.';
+}
+$('setup-form').onchange = () => {
+  const mode = $('setup-form').mode.value;
+  $('setup-plex').hidden = mode === 'jellyfin';
+  $('setup-jelly').hidden = mode === 'plex';
+};
+$('setup-form').onsubmit = async (e) => {
+  e.preventDefault();
+  const f = new FormData($('setup-form'));
+  try {
+    await api('/setup', Object.fromEntries(f));
+    location.reload();
+  } catch (err) { $('login-msg').textContent = err.message; }
+};
+$('jelly-form').onsubmit = async (e) => {
+  e.preventDefault();
+  const f = new FormData($('jelly-form'));
+  try { await api('/auth/jellyfin', { username: f.get('username'), password: f.get('password') }); location.replace('/'); }
+  catch (err) { showLogin(err.message); }
+};
 function stopAll() { dropLive(); endFade(); dropPre(); S.gen++; S.play = null; S.user = null; audio.pause(); audio.removeAttribute('src'); }
 $('login-btn').onclick = async () => {
   $('login-btn').disabled = true; $('login-msg').textContent = '';
@@ -154,7 +182,7 @@ function applyLike(t, v) {
 async function toggleLike(t) {
   const before = t.user_rating, rating = isLiked(t) ? 0 : 10, set = (v) => applyLike(t, v);
   set(rating);
-  try { await api('/rate', { rating_key: t.rating_key, rating }); toast(rating ? 'Added to your favourites in Plex' : 'Removed from your favourites'); }
+  try { await api('/rate', { rating_key: t.rating_key, rating }); toast(rating ? 'Added to your favourites' : 'Removed from your favourites'); }
   catch (e) { set(before); toast(e.message, true); }
 }
 function paintPlayerLike() { $('like').hidden = !cur(); if (cur()) paintLike($('like'), cur()); }
@@ -178,7 +206,7 @@ async function boot() {
   } catch (e) {
     if (e.status === 401) return showLogin();
     $('login').hidden = true; $('app').hidden = false;
-    $('status').className = 'status bad'; $('status').lastChild.textContent = 'Plex unavailable';
+    $('status').className = 'status bad'; $('status').lastChild.textContent = 'Music server unavailable';
     $('error-text').textContent = e.message; $('view').hidden = true; $('view-error').hidden = false; return;
   }
   await loadLists(); restoreQueue(); if (!window.HouseDJNative) await continuePlayback(); badge(); loadPlaylists();

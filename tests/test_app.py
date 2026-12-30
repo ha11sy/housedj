@@ -145,7 +145,8 @@ def test_api(client):
     assert client.get("/api/track/1000").json()["lyrics_synced"]
     s = client.get("/api/stream/1000", headers={"Range": "bytes=0-9"})
     assert s.status_code == 206 and len(s.content) == 10
-    assert client.get("/api/stream/abc").status_code == 422
+    assert client.get("/api/stream/!!!").status_code == 422
+    assert client.get("/api/stream/abc").status_code == 404
 
 
 def test_playlist_and_scrobble(client):

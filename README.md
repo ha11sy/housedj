@@ -1,6 +1,6 @@
 # HouseDJ
 
-HouseDJ is a self-hosted music player for Plex. This repository is the free server and the free Windows app. Each person runs the server next to their own Plex library. The Android app is a separate paid product and is not included here.
+HouseDJ is a self-hosted music player for Plex, Jellyfin, or both. This repository is the free server and the free Windows app. Each person runs the server next to their own music library. The Android app is a separate paid product and is not included here.
 
 Browse artists, albums, genres, styles, moods, and decades, see albums released on this day in history, play and edit Plex playlists, sing along with karaoke lyrics, and start hit-focused sonic radio stations. The same server also serves the website, so a browser can play without the Android app.
 
@@ -14,6 +14,8 @@ Browse artists, albums, genres, styles, moods, and decades, see albums released 
 The Android app will be sold separately on Google Play. People you choose can still receive it free with a Play promo code. That store setup happens after the Android app is ready.
 
 ## Server setup
+
+The server runs in Docker. On the first visit, HouseDJ asks whether to use Plex, Jellyfin, or both, and saves that choice. You can also put the same details in `.env` before starting it.
 
 1. Find your Plex token:
    - Open Plex Web, pick any item, and choose **⋯ → Get Info → View XML**.

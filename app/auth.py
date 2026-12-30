@@ -54,6 +54,9 @@ class Auth:
                 owner INTEGER, token TEXT, expires REAL);
             CREATE TABLE IF NOT EXISTS prefs (user_id TEXT PRIMARY KEY, data TEXT);
         """)
+        cols = {r[1] for r in self.db.execute("PRAGMA table_info(sessions)")}
+        if "provider" not in cols:
+            self.db.execute("ALTER TABLE sessions ADD COLUMN provider TEXT DEFAULT 'plex'")
         self.store = Store(self.db)
         self.db.execute("INSERT OR IGNORE INTO users SELECT user_id, name FROM sessions")
         self.tv = httpx.AsyncClient(base_url=settings.plex_tv_url, transport=transport, timeout=15, headers={
@@ -85,12 +88,36 @@ class Auth:
         except ValueError:
             raise PlexError("plex.tv sent an unexpected response.")
 
-    def _client(self, user_id: str, token: str, owner: bool) -> PlexClient:
+    def _client(self, user_id: str, token: str, owner: bool, provider: str = "plex"):
         from .extras import apply_lists
-        c = PlexClient(replace(self.s, plex_token=token), self.transport, self.catalog, user_id, owner)
+        from .sources import user_client
+        c = user_client(self.s, provider, token, user_id, owner, self.catalog, self.transport)
         c.store = self.store
         apply_lists(self.store, user_id, c)
         return c
+
+    async def jellyfin_login(self, username: str, password: str) -> str:
+        from .sources import jellyfin_login, mode_of
+        if mode_of(self.s) == "plex":
+            raise PlexError("This server is set up for Plex.", 400)
+        info = await jellyfin_login(self.s.jellyfin_url, username, password, self.transport)
+        uid = f"jellyfin:{info['user_id']}" if mode_of(self.s) == "both" else info["user_id"]
+        client = self._client(info["user_id"], info["token"], info["owner"], "jellyfin")
+        try:
+            await client.connect()
+        except PlexError:
+            await client.close()
+            raise
+        await self._drop(uid)
+        self.clients[uid] = (client, time.time())
+        sid = secrets.token_urlsafe(32)
+        self.db.execute("DELETE FROM sessions WHERE expires < ?", (time.time(),))
+        self.db.execute("INSERT INTO sessions (id, user_id, name, owner, token, expires, provider) VALUES (?,?,?,?,?,?,?)",
+                        (_hash(sid), uid, info["name"], int(info["owner"]), info["token"],
+                         time.time() + self.s.session_days * 86400, "jellyfin"))
+        self.store.seen(uid, info["name"])
+        log.info("Signed in %s", info["name"])
+        return sid
 
     # ---------- sign-in ----------
     async def start(self, return_url: str) -> tuple[str, str]:
@@ -141,8 +168,8 @@ class Auth:
         self.clients[uid] = (client, time.time())
         sid = secrets.token_urlsafe(32)
         self.db.execute("DELETE FROM sessions WHERE expires < ?", (time.time(),))
-        self.db.execute("INSERT INTO sessions VALUES (?,?,?,?,?,?)",
-                        (_hash(sid), uid, name, int(owner), token, time.time() + self.s.session_days * 86400))
+        self.db.execute("INSERT INTO sessions (id, user_id, name, owner, token, expires, provider) VALUES (?,?,?,?,?,?,?)",
+                        (_hash(sid), uid, name, int(owner), token, time.time() + self.s.session_days * 86400, "plex"))
         self.store.seen(uid, name)
         log.info("Signed in %s", name)
         return sid
@@ -155,11 +182,12 @@ class Auth:
 
     async def user(self, sid: str | None) -> User:
         row = sid and self.db.execute(
-            "SELECT user_id, name, owner, token FROM sessions WHERE id=? AND expires>?",
+            "SELECT user_id, name, owner, token, provider FROM sessions WHERE id=? AND expires>?",
             (_hash(sid), time.time())).fetchone()
         if not row:
-            raise PlexError("Please sign in with Plex.", 401)
-        uid, name, owner, token = row
+            raise PlexError("Please sign in.", 401)
+        uid, name, owner, token, provider = row
+        provider = provider or "plex"
         now = time.time()
         for k, (c, seen) in list(self.clients.items()):
             if c.revoked or now - seen > IDLE_TTL:
@@ -167,22 +195,25 @@ class Auth:
         if uid in self.clients:
             client = self.clients[uid][0]
         else:
-            client = self._client(uid, token, bool(owner))
+            raw = uid.split(":", 1)[-1] if provider == "jellyfin" else uid
+            client = self._client(raw, token, bool(owner), provider)
         self.clients[uid] = (client, now)
         return User(uid, name, bool(owner), client)
 
     async def user_by_id(self, uid: str) -> User:
         """Act for a linked controller using that listener's latest sign-in."""
-        row = self.db.execute("SELECT name, owner, token FROM sessions WHERE user_id=? AND expires>? "
+        row = self.db.execute("SELECT name, owner, token, provider FROM sessions WHERE user_id=? AND expires>? "
                               "ORDER BY expires DESC LIMIT 1", (uid, time.time())).fetchone()
         if not row:
             raise PlexError("Sign in to HouseDJ again.", 403)
-        name, owner, token = row
+        name, owner, token, provider = row
+        provider = provider or "plex"
         entry = self.clients.get(uid)
         if entry and entry[0].revoked:
             await self._drop(uid)
             entry = None
-        client = entry[0] if entry else self._client(uid, token, bool(owner))
+        raw = uid.split(":", 1)[-1] if provider == "jellyfin" else uid
+        client = entry[0] if entry else self._client(raw, token, bool(owner), provider)
         self.clients[uid] = (client, time.time())
         return User(uid, name, bool(owner), client)
 

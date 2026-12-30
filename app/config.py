@@ -22,6 +22,10 @@ class Settings:
     lyrics_index: int = int(os.getenv("LYRICS_INDEX_LIMIT") or 3000)
     global_playlists: str = os.getenv("GLOBAL_PLAYLISTS") or r"\bARIA\b"
     session_days: int = int(os.getenv("SESSION_DAYS") or 30)
+    jellyfin_url: str = (os.getenv("JELLYFIN_URL") or "").rstrip("/")
+    jellyfin_token: str = os.getenv("JELLYFIN_TOKEN", "").strip()
+    jellyfin_user_id: str = os.getenv("JELLYFIN_USER_ID", "").strip()
+    jellyfin_library: str = os.getenv("JELLYFIN_MUSIC_LIBRARY", "Music").strip()
 
 
 settings = Settings()
