@@ -46,10 +46,16 @@ async function vMix(id) {
 
 /* ---------- library & playlists ---------- */
 async function vLibrary(tab = '') {
-  const tabs = el('div', 'toolbar', [['', 'Overview'], ['artists', 'Artists'], ['albums', 'Albums'], ['songs', 'Songs']].map(([k, l]) => link(l, '#/library' + (k && '/' + k), 'chip big' + (k === tab ? ' on' : ''))));
-  if (['artists', 'albums', 'songs'].includes(tab)) return vIndex(tab, tabs);
+  const tabs = (on) => el('div', 'toolbar', [['', 'Overview'], ['artists', 'Artists'], ['albums', 'Albums'], ['songs', 'Songs']].map(([k, l]) => link(l, '#/library' + (k && '/' + k), 'chip big' + (k === on ? ' on' : ''))));
+  if (['artists', 'albums', 'songs'].includes(tab)) return vIndex(tab, tabs(tab));
   await loadPlaylists();
-  return [el('h1', '', 'Your Library'), tabs,
+  const personal = S.lists.followed.length || S.lists.saved.length || S.shared.length || S.playlists.some((p) => p.track_count);
+  if (!personal) {
+    const page = await vIndex('artists', tabs('artists'));
+    page.splice(2, 0, el('p', 'dim', 'Nothing is saved to your library yet, so this shows the artists in your music library. Overview will fill in after you like songs, save albums, or make a playlist.'));
+    return page;
+  }
+  return [el('h1', '', 'Your Library'), tabs(''),
     el('div', 'quick', Object.keys(LISTS).map((k) => quick(`#/list/${k}`, qtile(LISTS[k][2], LISTS[k][1]), LISTS[k][0])),
       quick('#/stats', qtile('green', 'chart'), 'Listening stats')),
     shelf('Followed artists', S.lists.followed, artistCard),

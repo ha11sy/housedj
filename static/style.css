@@ -361,7 +361,7 @@ dialog div{display:flex;flex-direction:row-reverse;justify-content:flex-start;ga
   .quick{grid-template-columns:1fr 1fr;gap:8px}.quick-card{gap:8px;font-size:13px}
   .tile,.quick-card>.art{width:52px;height:52px}.quick-card small{display:none}
   .quick-card b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-  #prev{display:none}.p-right .icon{width:32px}
+  #toggle-lyr{display:none}.p-right .icon{width:32px}
 }
 .sec-head{align-items:center;margin:28px 0 8px}.sec-head h2{margin:0}
 .sec-tools{display:flex;align-items:center;gap:2px}.sec-tools .all{margin-left:8px}

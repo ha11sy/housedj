@@ -1,88 +1,135 @@
 # HouseDJ
 
-HouseDJ is a self-hosted music player for Plex, Jellyfin, or both. This repository is the free server and the free Windows app. Each person runs the server next to their own music library. The Android app is a separate paid product and is not included here.
+HouseDJ is a self-hosted music player for a Plex or Jellyfin library. The music files stay in Plex or Jellyfin. HouseDJ runs beside that library and serves the website, the Windows app, and a test Android app.
 
-Browse artists, albums, genres, styles, moods, and decades, see albums released on this day in history, play and edit Plex playlists, sing along with karaoke lyrics, and start hit-focused sonic radio stations. The same server also serves the website, so a browser can play without the Android app.
+![HouseDJ home](docs/screenshots/home.png)
 
-## What is free
+## What you get
 
-- The HouseDJ server
-- The website served by that server
-- The Windows desktop app
-- The Stream Deck plugin
+- The HouseDJ server, which also serves the website
+- A Windows desktop app with tray controls and media keys
+- A test Android app for this trial, with offline downloads and lock-screen controls
+- A Stream Deck plugin
 
-The Android app will be sold separately on Google Play. People you choose can still receive it free with a Play promo code. That store setup happens after the Android app is ready.
+Ready-built installers are on the [latest release](https://github.com/ha11sy/housedj/releases/latest). The server itself is started from this repository with Docker.
 
-## Server setup
+## Screenshots
 
-The server runs in Docker. On the first visit, HouseDJ asks whether to use Plex, Jellyfin, or both, and saves that choice. You can also put the same details in `.env` before starting it.
+First visit, before the music server is connected:
 
-1. Find your Plex token:
-   - Open Plex Web, pick any item, and choose **⋯ → Get Info → View XML**.
-   - Copy the value after `X-Plex-Token=` in the address bar.
-   - Use the server owner's token. The app uses it only to load shared library metadata and to find each listener's own active session and play history.
-2. Create your config and fill it in:
-   ```sh
-   cp .env.example .env
-   nano .env
-   ```
-   | Variable | Meaning |
-   |---|---|
-   | `PLEX_URL` | Your server, e.g. `http://192.168.1.10:32400`. Use the LAN IP, because `localhost` inside the container points at the container. |
-   | `PLEX_TOKEN` | The token from step 1. |
-   | `PLEX_MUSIC_LIBRARY` | Name of your music library. |
-   | `PORT` | Web port, default `8088`. |
-3. Start it and open `http://<server-ip>:8088`:
-   ```sh
-   docker compose up -d --build
-   ```
+![Connect Plex or Jellyfin](docs/screenshots/setup.png)
 
-Sonic analysis must be enabled in Plex (requires Plex Pass): **Settings → Library → Analyze audio tracks for sonic features**. Tracks without analysis still work through the fallbacks below.
+Artists in the library:
 
-## Sign-in
+![Artist library](docs/screenshots/artists.png)
 
-Everyone signs in with their own Plex account. Only accounts that have access to the music library get in. Each listener gets their own ratings, play counts, history, playlist, saved filters and recent stations. Sessions and preferences live in the `data` Docker volume and sessions last 30 days (`SESSION_DAYS`).
+Search, playback, and the queue:
 
-## Lyrics
+![Search and queue](docs/screenshots/playing.png)
 
-The microphone button opens full-screen karaoke lyrics. The app uses the best-timed lyrics it finds in Plex or on [LRCLIB](https://lrclib.net). LRCLIB lookups send the song title and artist to that service. Set `LYRICS_ONLINE=false` to use Plex only.
+Settings, including app downloads once the installer files are in place:
 
-## More features
+![Settings](docs/screenshots/settings.png)
 
-- **Made for you** on Home has daily mixes and a weekly discovery mix for each listener.
-- **Don't play this** in the ⋯ menu hides a song or artist from radio, mixes and recommendations. Undo it in **Settings** (account menu).
-- **Settings** also holds streaming quality, crossfade, gapless playback and volume levelling, saved per device.
-- Regular Plex playlists can be reordered by dragging, renamed and deleted. Plex fixes the order of smart playlists, so dragging there only changes your queue.
-- Saved albums, followed artists and shared playlists are stored by this app.
-- **Global Playlists** are playlists in the server owner's Plex account that everyone can play. Titles matching `GLOBAL_PLAYLISTS` (default ARIA) start global, and the owner can change any playlist from its ⋯ menu.
-- **Stats & Wrapped** uses each listener's Plex play history.
-- Starting playback on one of your devices pauses your other devices. Home can show what other listeners are playing, and each person can hide that in Settings. Shared playlists can be joined with an invite link that lasts 7 days.
-- The devices button moves playback between your open browsers and starts a listening session. Behind a reverse proxy, allow WebSockets on `/api/live`. Opening HouseDJ on another device continues the song, position and queue from the device you last played on.
-- Search tolerates typos and matches lyrics of three or more words. Plex lyrics for `LYRICS_INDEX_LIMIT` songs (default 3000, 0 disables) are indexed in the background, and any lyrics you open are added too.
+## 1. Host the music
 
-## Desktop app and Stream Deck
+HouseDJ does not store songs. Put the music in Plex or Jellyfin first, then point HouseDJ at that server.
 
-The Windows app asks for your HouseDJ server address the first time it opens. Enter the address of the server you installed, for example `http://192.168.1.10:8088`.
+**Plex.** Install Plex Media Server, add a music library, and let it finish scanning. Sonic analysis is optional and needs Plex Pass: **Settings → Library → Analyze audio tracks for sonic features**. Tracks without analysis still play.
 
-Both downloads appear in **Settings → Apps & Stream Deck** when the files are in `/data/downloads` inside the container.
+**Jellyfin.** Install Jellyfin, add a music library, and let the scan finish. If Jellyfin is not installed yet, this repository includes a Docker example:
 
-- Desktop: `cd desktop && npm install && ./build.sh` (needs the NSIS files electron-builder caches; run `npx electron-builder --win nsis` once to fetch them).
+```sh
+cd examples/jellyfin
+MUSIC_DIR=/path/to/Music docker compose up -d
+```
+
+Then open `http://<server-ip>:8096`, create the Jellyfin admin account, and add a library named `Music` whose folder is `/music`. Use the machine's LAN address. `localhost` inside Docker is the container, not the other server.
+
+## 2. Install the HouseDJ server
+
+You need Docker and Docker Compose on the machine that will run HouseDJ. That machine must be able to reach Plex or Jellyfin.
+
+```sh
+git clone https://github.com/ha11sy/housedj.git
+cd housedj
+cp .env.example .env
+```
+
+Leave the library details in `.env` blank if you want the setup screen. `PORT` defaults to `8088`.
+
+Download these files from the [latest release](https://github.com/ha11sy/housedj/releases/latest) into the `downloads` folder:
+
+- `HouseDJ-Setup.exe`
+- `HouseDJ.apk`
+- `app.housedj.streamDeckPlugin`
+
+Then start the server:
+
+```sh
+docker compose up -d --build
+```
+
+Open `http://<server-ip>:8088`.
+
+On the setup screen choose Plex, Jellyfin, or both.
+
+- Plex needs the server address, for example `http://192.168.1.10:32400`, and the server owner's token. In Plex Web, open any item, choose **⋯ → Get Info → View XML**, and copy the value after `X-Plex-Token=`.
+- Jellyfin needs the server address, for example `http://192.168.1.10:8096`, and a Jellyfin username and password.
+
+Save, then sign in. Each person signs in with their own Plex or Jellyfin account. Only accounts that can see the music library get in.
+
+The first library load can take a minute on a large collection. The page says it is loading the music library while that happens.
+
+## 3. Windows app
+
+1. Download `HouseDJ-Setup.exe` from the release, or from **Settings → Apps & Stream Deck** after the file is in `downloads`.
+2. Run the installer.
+3. The first time it opens, enter the HouseDJ address, for example `http://192.168.1.10:8088`.
+
+The app is unsigned, so Windows may ask you to confirm that you want to run it.
+
+## 4. Android test app
+
+This APK is a test build for this trial. It is not a Play Store release.
+
+1. Download `HouseDJ.apk` from the release, or from Settings after the file is in `downloads`.
+2. On the phone, allow installs from the browser or Files app that opened the APK.
+3. Open HouseDJ and enter the server address, for example `http://192.168.1.10:8088`. The phone and the server need to be on the same network, or the server needs to be reachable another way.
+
+The phone app can download albums and playlists for listening offline.
+
+## 5. Stream Deck
+
+1. Download `app.housedj.streamDeckPlugin` and open it to install.
+2. In HouseDJ, open **Settings → Apps & Stream Deck** and choose **Get code**.
+3. Enter the HouseDJ server address and that code in the Stream Deck key. The code lasts 10 minutes.
+
+## Using it
+
+- Browse artists, albums, genres, and decades, or search songs, artists, albums, and lyrics.
+- Heart a song to like it. On Plex that saves the rating to the Plex account.
+- Radio builds hit-focused stations from the library. A track is kept when it meets any enabled rule: popularity, your rating, or your plays.
+- The queue can keep adding songs with Autoplay. The devices button moves playback to another open HouseDJ window. Starting playback on one device pauses your other devices.
+- **Your Library** shows likes, saved albums, follows, and playlists. Until something is saved, it opens the artist list and says why.
+- Lyrics come from Plex or Jellyfin when they are there, and otherwise from [LRCLIB](https://lrclib.net). Set `LYRICS_ONLINE=false` in `.env` to stay on the library server only.
+
+Sessions and each listener's HouseDJ data live in the Docker volume. They are not the music files.
+
+## If something does not connect
+
+- Use the LAN address of each server. From inside the HouseDJ container, `localhost` is HouseDJ itself.
+- If the setup screen cannot reach Jellyfin, open `http://<jellyfin-ip>:8096` from the HouseDJ machine and check that the music library has finished scanning.
+- The Windows app, the phone, and Stream Deck all need the HouseDJ address, not the Plex or Jellyfin address.
+- App downloads appear in Settings only when the installer files are in the `downloads` folder before the server starts. If you add them later, run `docker compose up -d` again.
+
+## Build the apps yourself
+
+The release files are enough to install. To rebuild them:
+
+- Windows: `cd desktop && npm install && ./build.sh`. This needs the NSIS files electron-builder caches. Run `npx electron-builder --win nsis` once if the build cannot find `makensis`.
+- Android: install a JDK and the Android SDK, create `android/keystore.properties`, then run `android/build.sh`. Keep that keystore if later test builds should install as updates.
 - Stream Deck: `PLAYWRIGHT=/path/to/playwright node streamdeck/build.js`.
-- Publish: `docker exec housedj mkdir -p /data/downloads`, then `docker cp <file> housedj:/data/downloads/`.
-
-The Stream Deck plugin asks for the same server address when you link it.
-
-## How radio works
-
-- A track passes if it meets **any** enabled rule: popularity (`ratingCount` ≥ 50,000), your rating (4★+) or your plays (3+). Switch to **Match all** to require every rule.
-- **Put my favourites first** brings your rated and often-played songs forward. The heart button saves a 5★ rating to your Plex account.
-- If fewer than 10 tracks pass, the app widens the sonic distance, then lowers the popularity bar, then pulls hits from similar artists and from the same mood, style or genre. Skip and recent-play exclusions are never relaxed.
-- Plays are reported to Plex after half the track or 4 minutes of listening. Progress sent to the Plex dashboard stops at 80% so Plex doesn't count the same play twice.
-- **Save → Sync to "Hits Radio" playlist** in the queue replaces the contents of `Hits Radio - Live` with the current and upcoming tracks.
-- With **Endless** (or **Autoplay**) on in the queue, more tracks are added when three remain.
-- The library is cached in memory for 15 minutes. Shortcuts: `/` to search, `Space` to play or pause.
-
-Use HTTPS through a reverse proxy if you expose the app outside your LAN.
 
 ## Development
 
@@ -90,5 +137,3 @@ Use HTTPS through a reverse proxy if you expose the app outside your LAN.
 pip install -r requirements.txt pytest
 pytest
 ```
-
-To try the UI without Plex, run `uvicorn tests.mock_plex:app --port 32499` and start the app with `PLEX_URL=http://localhost:32499 PLEX_TV_URL=http://localhost:32499 PLEX_AUTH_URL=http://localhost:32499/auth PLEX_TOKEN=test-token uvicorn app.main:app`.

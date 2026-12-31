@@ -167,9 +167,10 @@ class Hub:
             room_guest = room and room.host is not d
             if d.state.get("playing") and not was and not room_guest:
                 for other in self.mine(d.user):
-                    if other is not d and other.state.get("playing"):
-                        other.state["playing"] = False
-                        await other.send({"type": "cmd", "cmd": "pause"})
+                    if other is d or (other.room and other.room == d.room):
+                        continue
+                    other.state["playing"] = False
+                    await other.send({"type": "cmd", "cmd": "pause"})
             await self.devices_changed(d.user)
             await self.listening_changed()
             if room and room.host is d:
@@ -180,9 +181,12 @@ class Hub:
         elif kind == "transfer" and target:
             src = self.devices.get(str(m.get("from") or d.id))
             if src and src.user == d.user and src is not target and src.state.get("queue"):
-                await src.send({"type": "cmd", "cmd": "yield"})
                 drift = time.time() - src.at if src.state.get("playing") else 0
-                await target.send({"type": "load", "state": {**src.state, "pos": src.state.get("pos", 0) + drift, "playing": True}})
+                moved = {**src.state, "pos": src.state.get("pos", 0) + drift, "playing": True}
+                src.state["playing"] = False
+                await src.send({"type": "cmd", "cmd": "yield"})
+                await target.send({"type": "load", "state": moved})
+                await self.devices_changed(d.user)
         elif kind == "host":
             await self.leave(d)
             r = Room(secrets.token_hex(4), d, [d], d.state, d.at or time.time())

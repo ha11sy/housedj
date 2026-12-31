@@ -1,0 +1,1 @@
+Moving playback to another device pauses this phone, including while the screen is off.

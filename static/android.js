@@ -13,7 +13,7 @@ if (window.HouseDJNative) (() => {
   audio = {
     get currentTime() { return now(); }, get duration() { return H.dur || NaN; }, get paused() { return !H.playing; }, ended: false,
     play() { mark({ playing: true }); send('play'); syncButtons(); return Promise.resolve(); },
-    pause() { mark({ playing: false, moving: false }); send('pause'); syncButtons(); },
+    pause() { mark({ playing: false, moving: false }); send('pause'); syncButtons(); pushLive(); },
     removeAttribute() {}, load() {},
   };
 
@@ -77,7 +77,7 @@ if (window.HouseDJNative) (() => {
   const markCast = () => { const on = !!N.casting?.(); $('cast').classList.toggle('on', on); $('cast-now').classList.toggle('on', on); if (on !== castOn) { castOn = on; pushLive(); } };
   setInterval(markCast, 2000);
 
-  restoreQueue = () => { send('hello', { user: String(S.user.id) }); H.ack = 0; settings(); pushRadio(); };
+  restoreQueue = () => { N.device?.(deviceId()); send('hello', { user: String(S.user.id) }); H.ack = 0; settings(); pushRadio(); };
   window.hdState = (st) => {
     if (!S.user || st.ack < H.ack) return;
     const before = cur(), was = H.playing;

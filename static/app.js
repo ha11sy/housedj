@@ -107,6 +107,7 @@ $('setup-form').onchange = () => {
 $('setup-form').onsubmit = async (e) => {
   e.preventDefault();
   const f = new FormData($('setup-form'));
+  $('login-msg').textContent = 'Connecting to the music server…';
   try {
     await api('/setup', Object.fromEntries(f));
     location.reload();
@@ -115,6 +116,7 @@ $('setup-form').onsubmit = async (e) => {
 $('jelly-form').onsubmit = async (e) => {
   e.preventDefault();
   const f = new FormData($('jelly-form'));
+  $('login-msg').textContent = 'Signing in…';
   try { await api('/auth/jellyfin', { username: f.get('username'), password: f.get('password') }); location.replace('/'); }
   catch (err) { showLogin(err.message); }
 };
@@ -190,9 +192,12 @@ $('like').onclick = () => cur() && toggleLike(cur());
 
 async function boot() {
   $('p-art').replaceChildren(tart(null));
-  $('view-error').hidden = true; $('view').hidden = false;
+  $('view-error').hidden = true; $('view').hidden = true;
+  $('login').hidden = true; $('app').hidden = false; $('loading').hidden = false;
+  $('loading').lastElementChild.textContent = 'Loading your music library…';
   try {
     const hl = await api('/health');
+    $('loading').hidden = true; $('view').hidden = false;
     S.cfg = hl.defaults; S.defaults = hl.defaults.filters; S.user = hl.user;
     $('login').hidden = true; $('app').hidden = false;
     if (innerWidth < 760) $('q').placeholder = 'Search music';
@@ -204,8 +209,8 @@ async function boot() {
     $('status').className = 'status ok';
     $('status').lastChild.textContent = `${hl.library} · ${hl.track_count.toLocaleString()} tracks`;
   } catch (e) {
-    if (e.status === 401) return showLogin();
-    $('login').hidden = true; $('app').hidden = false;
+    if (e.status === 401) { $('loading').hidden = true; return showLogin(); }
+    $('loading').hidden = true; $('login').hidden = true; $('app').hidden = false;
     $('status').className = 'status bad'; $('status').lastChild.textContent = 'Music server unavailable';
     $('error-text').textContent = e.message; $('view').hidden = true; $('view-error').hidden = false; return;
   }

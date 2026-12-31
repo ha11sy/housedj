@@ -1,0 +1,29 @@
+plugins { id 'com.android.application' }
+def ks = new Properties()
+def kf = rootProject.file('keystore.properties')
+if (kf.exists()) kf.withInputStream { ks.load(it) }
+android {
+    namespace 'app.housedj'
+    compileSdk 35
+    defaultConfig { applicationId 'app.housedj'; minSdk 26; targetSdk 34; versionCode 6; versionName '1.5' }
+    signingConfigs { release { if (kf.exists()) { storeFile rootProject.file(ks.store); storePassword ks.pass; keyAlias 'housedj'; keyPassword ks.pass } } }
+    buildTypes { release { signingConfig signingConfigs.release } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    lint { checkReleaseBuilds false }
+}
+dependencies {
+    implementation 'androidx.media3:media3-exoplayer:1.4.1'
+    implementation 'androidx.media3:media3-session:1.4.1'
+    implementation 'com.google.guava:guava:33.3.1-android'
+    implementation 'com.google.android.gms:play-services-cast-framework:21.5.0'
+    implementation 'androidx.mediarouter:mediarouter:1.7.0'
+    implementation 'androidx.core:core:1.13.1'
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+}
+configurations.configureEach {
+    resolutionStrategy.eachDependency { d ->
+        if (d.requested.group == 'org.jetbrains.kotlin' && d.requested.name.startsWith('kotlin-stdlib')) d.useVersion '1.8.22'
+    }
+}
+android.testOptions.unitTests.includeAndroidResources = true
+dependencies { testImplementation 'junit:junit:4.13.2'; testImplementation 'org.robolectric:robolectric:4.13' }

@@ -6,3 +6,12 @@ data/
 node_modules/
 dist/
 streamdeck/dist/
+downloads/*
+!downloads/.gitkeep
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/keystore.properties
+android/*.jks
+android/*.apk

@@ -1,0 +1,21 @@
+# Optional music library server. HouseDJ plays from Jellyfin or Plex; it does not store the audio files.
+# 1. Put the folder that holds the music in MUSIC_DIR.
+# 2. docker compose up -d
+# 3. Open http://<server-ip>:8096, finish the Jellyfin setup, and add a library named Music
+#    whose folder is /music.
+# 4. Point HouseDJ at http://<server-ip>:8096. Inside Docker, use the LAN address, not localhost.
+
+services:
+  jellyfin:
+    image: jellyfin/jellyfin:latest
+    container_name: jellyfin
+    restart: unless-stopped
+    user: "1000:1000"
+    environment:
+      - TZ=Australia/Brisbane
+    volumes:
+      - ./config:/config
+      - ./cache:/cache
+      - ${MUSIC_DIR:-/path/to/Music}:/music:ro
+    ports:
+      - "8096:8096"

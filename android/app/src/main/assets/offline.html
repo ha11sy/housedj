@@ -1,0 +1,50 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HouseDJ</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#121212;color:#fff;font:15px system-ui,sans-serif;padding:16px 16px 170px;-webkit-tap-highlight-color:transparent}
+header{display:flex;align-items:center;gap:10px}header img{width:36px}h1{font-size:24px;margin:18px 0 6px}p,small{color:#b3b3b3}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.pill{border:1px solid #ffffff40;border-radius:99px;padding:9px 16px;font-weight:700;margin:4px 6px 4px 0}.solid{background:#b98cff;color:#000;border-color:#b98cff}
+.row{display:flex;align-items:center;gap:12px;padding:8px 0}.row .a{width:48px;height:48px;border-radius:4px;background:#282828;object-fit:cover;flex:none}
+.i{flex:1;min-width:0}.i b,.i small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cur b{color:#b98cff}
+#bar{position:fixed;left:8px;right:8px;bottom:8px;background:#2a2a2a;border-radius:12px;padding:12px}
+#bar .row{padding:0}.c{display:flex;justify-content:center;align-items:center;gap:28px;margin-top:6px}.c button{display:grid;place-items:center;padding:0;font-size:22px;width:48px;height:48px}
+#pp{background:#fff;color:#000;border-radius:50%}input{width:100%;accent-color:#b98cff}.t{display:flex;justify-content:space-between;font-size:12px;color:#b3b3b3}
+</style></head><body>
+<header><img src="/icon.svg" alt=""><b>HouseDJ</b></header><main id="m"></main>
+<div id="bar" hidden><div class="row"><img class="a" id="ba" alt=""><div class="i"><b id="bt"></b><small id="bs"></small></div></div>
+<input type="range" id="sk" min="0" max="1000" value="0" aria-label="Seek"><div class="t"><span id="t0"></span><span id="t1"></span></div>
+<div class="c"><button id="pv" aria-label="Previous"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M6 6h2v12H6zM9.5 12L18 18V6z"/></svg></button><button id="pp" aria-label="Play"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button><button id="nx" aria-label="Next"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M6 18l8.5-6L6 6zM16 6v12h2V6z"/></svg></button></div></div>
+<script>
+const N=HouseDJNative,$=i=>document.getElementById(i),send=(cmd,o={})=>N.send(JSON.stringify({cmd,...o}));
+let st={queue:[],idx:-1},open=null,drag=false,base=0;
+const el=(t,c,...k)=>{const n=document.createElement(t);if(c)n.className=c;n.append(...k);return n};
+const b=(l,f,c='pill')=>{const n=el('button',c,l);n.onclick=f;return n};
+const BLANK='data:image/gif;base64,R0lGODlhAQABAAAAACw=';const art=t=>'/art/'+(t.album_key||t.rating_key);
+const img=t=>{const i=el('img','a');i.alt='';i.onerror=()=>i.src=BLANK;if(t)i.src=art(t);return i};
+const row=(t,title,sub,f)=>{const r=el('div','row',img(t),el('div','i',el('b','',title),el('small','',sub)));r.onclick=f;return r};
+const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const play=(q,idx,source)=>send('load',{queue:q,idx,source,ctx:'',repeat:'off'});
+const mix=q=>{q=[...q];for(let i=q.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[q[i],q[j]]=[q[j],q[i]]}return q};
+function draw(){
+  const gs=JSON.parse(N.downloads()).groups.filter(g=>g.tracks.length),m=$('m');
+  if(open){const g=open;m.replaceChildren(b('‹ Back',()=>{open=null;draw()}),el('h1','',g.title),b('Play',()=>play(g.tracks,0,g.title),'pill solid'),b('Shuffle',()=>play(mix(g.tracks),0,g.title)),
+    ...g.tracks.map((t,i)=>{const r=row(t,t.title,t.artist,()=>play(g.tracks,i,g.title));r.dataset.k=t.rating_key;return r}));mark();return}
+  const all=[...new Map(gs.flatMap(g=>g.tracks).map(t=>[t.rating_key,t])).values()];
+  m.replaceChildren(el('h1','','Downloads'),el('p','',"You're offline. Music saved on this phone still plays."),b('Try connecting again',()=>N.reconnect(),'pill solid'),b('Server address',()=>N.server()));
+  if(!all.length){m.append(el('p','','Nothing downloaded yet. Connect to your HouseDJ server and tap Download on an album or playlist.'));return}
+  m.append(b('Shuffle all',()=>play(mix(all),0,'Downloads')),...gs.map(g=>row(g.tracks[0],g.title,g.tracks.length+' songs',()=>{open=g;draw()})));
+}
+const cur=()=>st.queue[st.idx];
+function mark(){document.querySelectorAll('[data-k]').forEach(r=>r.classList.toggle('cur',r.dataset.k===cur()?.rating_key))}
+window.hdState=s=>{st={...st,...s};base=Date.now();const t=cur();$('bar').hidden=!t;if(!t)return;
+  if($('ba').dataset.k!==t.rating_key){$('ba').dataset.k=t.rating_key;$('ba').onerror=()=>$('ba').src=BLANK;$('ba').src=art(t)}
+  $('bt').textContent=t.title;$('bs').textContent=t.artist;$('pp').innerHTML=st.playing?'<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>':'<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';mark();tick()};
+function tick(){if(!cur())return;const p=Math.min(st.dur||1e9,st.pos+(st.moving?(Date.now()-base)/1000:0));$('t1').textContent=fmt(st.dur);if(!drag){$('t0').textContent=fmt(p);$('sk').value=st.dur?p/st.dur*1000:0}}
+setInterval(tick,500);
+$('sk').oninput=()=>{drag=true;$('t0').textContent=fmt($('sk').value/1000*st.dur)};
+$('sk').onchange=()=>{drag=false;st.pos=$('sk').value/1000*st.dur;base=Date.now();send('seek',{at:st.pos})};
+$('pp').onclick=()=>send(st.playing?'pause':'play');$('nx').onclick=()=>send('next');$('pv').onclick=()=>send('prev');
+window.hdBack=()=>{if(!open)return false;open=null;draw();return true};
+window.hdMessage=m=>alert(m);
+draw();send('sync');
+</script></body></html>

@@ -73,8 +73,8 @@ function onLive(m) {
   if (m.type === 'hello') { L.id = m.id; pushLive(); }
   else if (m.type === 'devices') L.devices = m.devices;
   else if (m.type === 'rooms') L.rooms = m.rooms;
-  else if (m.type === 'cmd') ({ toggle: togglePlay, next: () => next(), prev, pause: () => { if (isPlaying()) toast('Paused because playback started on another device'); audio.pause(); },
-    yield: () => { audio.pause(); window.HouseDJNative?.yieldCast?.(); },
+  else if (m.type === 'cmd') ({ toggle: togglePlay, next: () => next(), prev, pause: () => { if (isPlaying()) toast('Paused because playback started on another device'); audio.pause(); pushLive(); },
+    yield: () => { audio.pause(); pushLive(); window.HouseDJNative?.yieldCast?.(); },
     volume: () => { vol = Math.max(0, Math.min(1, Math.round(((muted ? 0 : vol) * 100 + (+m.value || 0))) / 100)); muted = false; store.set('vol', vol); setVol(); },
     mute: () => $('mute').click(), shuffle: () => $('shuf').click() })[m.cmd]?.();
   else if (m.type === 'rated') { const t = S.queue.find((x) => x.rating_key === m.key); if (t) applyLike(t, m.rating); }
