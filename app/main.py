@@ -109,16 +109,16 @@ async def setup_save(request: Request, body: dict):
     if configured(s):
         raise PlexError("This server is already set up.", 409)
     mode = body.get("mode")
-    if mode not in ("plex", "jellyfin", "both"):
-        raise PlexError("Choose Plex, Jellyfin, or both.", 400)
+    if mode not in ("plex", "jellyfin"):
+        raise PlexError("Choose Plex or Jellyfin.", 400)
     data = {"library": (body.get("plex_library") or "Music").strip(),
             "jellyfin_library": (body.get("jellyfin_library") or "Music").strip()}
-    if mode in ("plex", "both"):
+    if mode == "plex":
         data["plex_url"] = (body.get("plex_url") or "").rstrip("/")
         data["plex_token"] = (body.get("plex_token") or "").strip()
         if not data["plex_url"] or not data["plex_token"]:
             raise PlexError("Enter the Plex address and token.", 400)
-    if mode in ("jellyfin", "both"):
+    if mode == "jellyfin":
         url = (body.get("jellyfin_url") or "").rstrip("/")
         info = await jellyfin_login(url, body.get("jellyfin_user") or "", body.get("jellyfin_password") or "")
         data.update(jellyfin_url=url, jellyfin_token=info["token"], jellyfin_user_id=info["user_id"])

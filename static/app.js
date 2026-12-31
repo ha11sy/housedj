@@ -97,12 +97,12 @@ async function paintAuth() {
   $('setup-form').hidden = !setup.needed;
   $('login-btn').hidden = setup.needed || !setup.plex;
   $('jelly-form').hidden = setup.needed || !setup.jellyfin;
-  $('login-lead').textContent = setup.needed ? 'Connect the music server this HouseDJ should use.' : setup.plex && setup.jellyfin ? 'Sign in with Plex or Jellyfin.' : setup.jellyfin ? 'Your Jellyfin music library, with hit radio built in.' : 'Your Plex music library, with hit radio built in.';
+  $('login-lead').textContent = setup.needed ? 'Connect the music server this HouseDJ should use.' : setup.jellyfin ? 'Your Jellyfin music library, with hit radio built in.' : 'Your Plex music library, with hit radio built in.';
 }
 $('setup-form').onchange = () => {
-  const mode = $('setup-form').mode.value;
-  $('setup-plex').hidden = mode === 'jellyfin';
-  $('setup-jelly').hidden = mode === 'plex';
+  const jelly = $('setup-form').mode.value === 'jellyfin';
+  $('setup-plex').hidden = jelly;
+  $('setup-jelly').hidden = !jelly;
 };
 $('setup-form').onsubmit = async (e) => {
   e.preventDefault();

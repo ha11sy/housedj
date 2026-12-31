@@ -101,7 +101,7 @@ class Auth:
         if mode_of(self.s) == "plex":
             raise PlexError("This server is set up for Plex.", 400)
         info = await jellyfin_login(self.s.jellyfin_url, username, password, self.transport)
-        uid = f"jellyfin:{info['user_id']}" if mode_of(self.s) == "both" else info["user_id"]
+        uid = info["user_id"]
         client = self._client(info["user_id"], info["token"], info["owner"], "jellyfin")
         try:
             await client.connect()

@@ -1,4 +1,4 @@
-"""Choose Plex, Jellyfin, or both, and save the choice from the setup page."""
+"""Choose Plex or Jellyfin, and save the choice from the setup page."""
 import json
 import os
 from dataclasses import replace
@@ -34,15 +34,14 @@ def apply_setup(s: Settings) -> Settings:
 
 def mode_of(s: Settings) -> str:
     plex, jelly = bool(s.plex_token), bool(s.jellyfin_url and s.jellyfin_token)
-    return "both" if plex and jelly else "jellyfin" if jelly else "plex"
+    if plex and jelly:
+        raise PlexError("Choose Plex or Jellyfin, not both.")
+    return "jellyfin" if jelly else "plex"
 
 
 def build_catalog(s: Settings, transport=None):
-    mode = mode_of(s)
-    if mode == "jellyfin":
+    if mode_of(s) == "jellyfin":
         return JellyfinClient(s, transport)
-    if mode == "both":
-        return CombinedClient(PlexClient(s, transport), JellyfinClient(s, transport))
     return PlexClient(s, transport)
 
 
@@ -289,15 +288,6 @@ def user_client(settings: Settings, provider: str, token: str, user_id: str, own
     mode = mode_of(settings)
     if mode == "jellyfin":
         c = JellyfinClient(replace(settings, jellyfin_token=token, jellyfin_user_id=user_id), transport, catalog, user_id, owner)
-    elif mode == "both":
-        if provider == "jellyfin":
-            plex = PlexClient(settings, transport, catalog.plex, "", False)
-            jelly = JellyfinClient(replace(settings, jellyfin_token=token, jellyfin_user_id=user_id), transport, catalog.jelly, user_id, owner)
-        else:
-            plex = PlexClient(replace(settings, plex_token=token), transport, catalog.plex, user_id, owner)
-            jelly = JellyfinClient(settings, transport, catalog.jelly, settings.jellyfin_user_id, False)
-        plex.store = jelly.store = catalog.store
-        c = CombinedClient(plex, jelly, provider)
     else:
         c = PlexClient(replace(settings, plex_token=token), transport, catalog, user_id, owner)
     c.store = catalog.store

@@ -39,3 +39,15 @@ def test_jellyfin_sign_in_library_and_playback(tmp_path):
         assert listed["tracks"][0]["rating_key"] == key
         radio = c.post("/api/radio/generate", json={"seed_rating_key": key, "limit": 5}).json()
         assert radio["mode"] == "radio"
+
+
+def test_setup_accepts_only_plex_or_jellyfin(tmp_path, monkeypatch):
+    from dataclasses import replace
+    from app import main
+    s = replace(main.settings, data_dir=str(tmp_path), plex_token="", jellyfin_token="", jellyfin_url="")
+    monkeypatch.setattr(main, "settings", s)
+    with TestClient(app) as c:
+        both = c.post("/api/setup", json={"mode": "both", "plex_url": "http://plex", "plex_token": "token",
+                                          "jellyfin_url": "http://jelly", "jellyfin_user": "alex", "jellyfin_password": "secret"})
+        assert both.status_code == 400
+        assert both.json()["detail"] == "Choose Plex or Jellyfin."

@@ -72,12 +72,12 @@ docker compose up -d --build
 
 Open `http://<server-ip>:8088`.
 
-On the setup screen choose Plex, Jellyfin, or both.
+On the setup screen choose Plex or Jellyfin. HouseDJ uses one music server, not both.
 
 - Plex needs the server address, for example `http://192.168.1.10:32400`, and the server owner's token. In Plex Web, open any item, choose **⋯ → Get Info → View XML**, and copy the value after `X-Plex-Token=`.
 - Jellyfin needs the server address, for example `http://192.168.1.10:8096`, and a Jellyfin username and password.
 
-Save, then sign in. Each person signs in with their own Plex or Jellyfin account. Only accounts that can see the music library get in.
+Save, then sign in. Each person signs in with their own account on that same server. Only accounts that can see the music library get in.
 
 The first library load can take a minute on a large collection. The page says it is loading the music library while that happens.
 
